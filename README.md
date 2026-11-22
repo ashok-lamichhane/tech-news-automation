@@ -16,7 +16,7 @@ makes the image and sends it to Telegram as a full-quality file (image only).
 ## Setup
 1. Put the bot token in `config.json`. Send any message to your bot, then run
    `.venv/bin/python send_telegram.py chat-id` and copy the number into `telegram_chat_id`.
-2. The timer is already on: `systemctl --user list-timers tech-news.timer`.
+2. Runs in the cloud on GitHub Actions (`.github/workflows/daily.yml`), so the laptop can be off. Telegram token and chat id are repo secrets. Manual send: `gh workflow run daily.yml`. The old laptop timer is disabled (`systemctl --user enable --now tech-news.timer` turns it back on).
 
 ## Handy commands
 - Run now: `systemctl --user start tech-news.service` (it runs only once per day; to resend, delete `work/sent-<date>`)
