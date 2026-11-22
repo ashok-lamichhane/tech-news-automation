@@ -2,7 +2,7 @@
 # Daily pipeline: fetch feeds -> pick stories -> render image -> send to Telegram.
 set -uo pipefail
 cd "$(dirname "$0")"
-export PATH="$HOME/.npm-global/bin:$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
+export PATH="$PATH:$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"
 PY=${PY:-.venv/bin/python}
 DAY=$(TZ=Asia/Kathmandu date +%F)
 mkdir -p logs output work
