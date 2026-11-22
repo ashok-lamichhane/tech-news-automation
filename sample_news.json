@@ -1,0 +1,15 @@
+{
+  "date": "2026-11-22",
+  "nepal": [
+    {"tag": "Telecom", "source": "Nepali Telecom", "text": "Nepal to test a Cell Broadcast system for emergency alerts in Kathmandu."},
+    {"tag": "Telecom", "source": "Nepali Telecom", "text": "सञ्चारमन्त्रीद्वारा नेपाल टेलिकमलाई टावरको कार्यसम्पादन प्रतिवेदन बुझाउन निर्देशन।"},
+    {"tag": "AI", "source": "Nepali Telecom", "text": "Samsung and Ncell partner to expand AI access and promote 4G upgrades in Nepal."},
+    {"tag": "FinTech", "source": "ICT Frame", "text": "Kumari Bank launches N-Tag electronic toll payment for the Nagdhunga–Sisnekhola tunnel road."},
+    {"tag": "Innovation", "source": "TechPana", "text": "कक्षा १२ का विद्यार्थीले बनाए इन्टरनेट र मोबाइल नेटवर्कबिनै उद्धार माग्न सकिने ‘लाइफलाइन’ प्रणाली।"}
+  ],
+  "world": [
+    {"tag": "AI", "source": "TechCrunch", "text": "Signal restricts mobile screenshots, citing the threat of AI-powered surveillance."},
+    {"tag": "Cyber Security", "source": "TechPana", "text": "अमेरिकी संघीय अनुसन्धान ब्युरो (एफबीआई) को आपराधिक सूचना डेटाबेस ह्याक।"},
+    {"tag": "Big Tech", "source": "TechPana", "text": "YouTube agrees to pay $3 billion to US schools over student mental-health claims."}
+  ]
+}

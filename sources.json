@@ -1,0 +1,502 @@
+{
+  "_note": "Feeds verified live on 2026-11-22. 'tech_only: false' means the outlet covers general news, so items must pass the keyword filter below.",
+  "global": [
+    {
+      "name": "TechCrunch",
+      "url": "https://techcrunch.com",
+      "feed": "https://techcrunch.com/feed/",
+      "focus": "startups, AI, funding",
+      "tech_only": true
+    },
+    {
+      "name": "The Verge",
+      "url": "https://www.theverge.com",
+      "feed": "https://www.theverge.com/rss/index.xml",
+      "focus": "consumer tech, big tech",
+      "tech_only": true
+    },
+    {
+      "name": "Ars Technica",
+      "url": "https://arstechnica.com",
+      "feed": "https://feeds.arstechnica.com/arstechnica/index",
+      "focus": "deep tech, policy, science",
+      "tech_only": true
+    },
+    {
+      "name": "WIRED",
+      "url": "https://www.wired.com",
+      "feed": "https://www.wired.com/feed/rss",
+      "focus": "AI, security, culture",
+      "tech_only": true
+    },
+    {
+      "name": "MIT Technology Review",
+      "url": "https://www.technologyreview.com",
+      "feed": "https://www.technologyreview.com/feed/",
+      "focus": "AI research, emerging tech",
+      "tech_only": true
+    },
+    {
+      "name": "BBC Technology",
+      "url": "https://www.bbc.com/news/technology",
+      "feed": "https://feeds.bbci.co.uk/news/technology/rss.xml",
+      "focus": "verified world tech news",
+      "tech_only": true
+    },
+    {
+      "name": "CNBC Technology",
+      "url": "https://www.cnbc.com/technology/",
+      "feed": "https://www.cnbc.com/id/19854910/device/rss/rss.html",
+      "focus": "big tech business, markets",
+      "tech_only": true
+    },
+    {
+      "name": "The Register",
+      "url": "https://www.theregister.com",
+      "feed": "https://www.theregister.com/headlines.atom",
+      "focus": "enterprise IT, security",
+      "tech_only": true
+    },
+    {
+      "name": "Engadget",
+      "url": "https://www.engadget.com",
+      "feed": "https://www.engadget.com/rss.xml",
+      "focus": "gadgets, launches",
+      "tech_only": true
+    },
+    {
+      "name": "Rest of World",
+      "url": "https://restofworld.org",
+      "feed": "https://restofworld.org/feed/latest/",
+      "focus": "tech in South Asia & Global South",
+      "tech_only": true
+    }
+  ],
+  "global_backup": [
+    {
+      "name": "ZDNET",
+      "feed": "https://www.zdnet.com/news/rss.xml"
+    },
+    {
+      "name": "The Next Web",
+      "feed": "https://thenextweb.com/feed"
+    },
+    {
+      "name": "TechRadar",
+      "feed": "https://www.techradar.com/rss"
+    },
+    {
+      "name": "Tom's Hardware",
+      "feed": "https://www.tomshardware.com/feeds/all"
+    },
+    {
+      "name": "VentureBeat (AI)",
+      "feed": "https://venturebeat.com/feed/",
+      "_note": "rate-limits bots (HTTP 429)"
+    }
+  ],
+  "nepal": [
+    {
+      "name": "TechPana",
+      "url": "https://www.techpana.com",
+      "feed": "https://www.techpana.com/feed",
+      "lang": "ne/en",
+      "focus": "Nepal's leading tech portal",
+      "tech_only": true
+    },
+    {
+      "name": "ICT Samachar",
+      "url": "https://ictsamachar.com",
+      "feed": "https://ictsamachar.com/rss",
+      "lang": "ne",
+      "focus": "ICT, telecom, AI",
+      "tech_only": true
+    },
+    {
+      "name": "Technology Khabar",
+      "url": "https://technologykhabar.com",
+      "feed": "https://technologykhabar.com/feed",
+      "lang": "ne",
+      "focus": "tech, e-gov, telecom",
+      "tech_only": true
+    },
+    {
+      "name": "ICT Frame",
+      "url": "https://www.ictframe.com",
+      "feed": "https://www.ictframe.com/feed/",
+      "lang": "en",
+      "focus": "ICT, banking tech, telecom",
+      "tech_only": true
+    },
+    {
+      "name": "Nepali Telecom",
+      "url": "https://www.nepalitelecom.com",
+      "feed": "https://www.nepalitelecom.com/feed",
+      "lang": "en",
+      "focus": "NTC, Ncell, NTA, ISPs, devices",
+      "tech_only": true
+    },
+    {
+      "name": "TechSathi",
+      "url": "https://techsathi.com",
+      "feed": "https://techsathi.com/feed",
+      "lang": "en",
+      "focus": "gadgets, telecom",
+      "tech_only": true
+    },
+    {
+      "name": "Techmandu",
+      "url": "https://www.techmandu.com",
+      "feed": "https://www.techmandu.com/feed",
+      "lang": "en",
+      "focus": "tech, internet, digital services",
+      "tech_only": true
+    },
+    {
+      "name": "ICT Post",
+      "url": "https://www.ictpost.com",
+      "feed": "https://www.ictpost.com/feed",
+      "lang": "en",
+      "focus": "ICT industry",
+      "tech_only": true
+    },
+    {
+      "name": "Clickmandu",
+      "url": "https://clickmandu.com",
+      "feed": "https://clickmandu.com/feed",
+      "lang": "ne",
+      "focus": "economy, fintech, banking",
+      "tech_only": false
+    },
+    {
+      "name": "Bizmandu",
+      "url": "https://www.bizmandu.com",
+      "feed": "https://www.bizmandu.com/feed",
+      "lang": "ne",
+      "focus": "business, banking",
+      "tech_only": false
+    },
+    {
+      "name": "New Business Age",
+      "url": "https://www.newbusinessage.com",
+      "feed": "https://www.newbusinessage.com/rss",
+      "lang": "en",
+      "focus": "business, banking, IT",
+      "tech_only": false
+    },
+    {
+      "name": "Artha Sarokar",
+      "url": "https://www.arthasarokar.com",
+      "feed": "https://www.arthasarokar.com/feed",
+      "lang": "ne",
+      "focus": "banking, finance",
+      "tech_only": false
+    },
+    {
+      "name": "Onlinekhabar",
+      "url": "https://www.onlinekhabar.com",
+      "feed": "https://www.onlinekhabar.com/feed",
+      "lang": "ne",
+      "focus": "national news",
+      "tech_only": false
+    },
+    {
+      "name": "Onlinekhabar English",
+      "url": "https://english.onlinekhabar.com",
+      "feed": "https://english.onlinekhabar.com/feed",
+      "lang": "en",
+      "focus": "national news",
+      "tech_only": false
+    },
+    {
+      "name": "The Kathmandu Post",
+      "url": "https://kathmandupost.com",
+      "feed": "https://kathmandupost.com/rss",
+      "lang": "en",
+      "focus": "national news, science & tech",
+      "tech_only": false
+    },
+    {
+      "name": "The Himalayan Times",
+      "url": "https://thehimalayantimes.com",
+      "feed": "https://thehimalayantimes.com/rssFeed/15",
+      "lang": "en",
+      "focus": "national news",
+      "tech_only": false
+    },
+    {
+      "name": "The Rising Nepal",
+      "url": "https://risingnepaldaily.com",
+      "feed": "https://risingnepaldaily.com/rss",
+      "lang": "en",
+      "focus": "govt / official announcements",
+      "tech_only": false
+    },
+    {
+      "name": "Ratopati",
+      "url": "https://www.ratopati.com",
+      "feed": "https://www.ratopati.com/feed",
+      "lang": "ne",
+      "focus": "national news",
+      "tech_only": false
+    },
+    {
+      "name": "Setopati",
+      "url": "https://www.setopati.com",
+      "feed": "https://www.setopati.com/feed",
+      "lang": "ne",
+      "focus": "national news",
+      "tech_only": false
+    },
+    {
+      "name": "Nepal News",
+      "url": "https://nepalnews.com",
+      "feed": "https://nepalnews.com/rss",
+      "lang": "en",
+      "focus": "national news",
+      "tech_only": false
+    }
+  ],
+  "official_verification": [
+    {
+      "name": "Nepal Telecommunications Authority",
+      "url": "https://nta.gov.np"
+    },
+    {
+      "name": "Nepal Rastra Bank",
+      "url": "https://www.nrb.org.np"
+    },
+    {
+      "name": "Ministry of Communication & IT",
+      "url": "https://mocit.gov.np"
+    },
+    {
+      "name": "Nepal Telecom",
+      "url": "https://www.ntc.net.np"
+    }
+  ],
+  "keywords": {
+    "ai": [
+      "AI",
+      "artificial intelligence",
+      "OpenAI",
+      "ChatGPT",
+      "Gemini",
+      "Claude",
+      "Anthropic",
+      "LLM",
+      "machine learning",
+      "एआई",
+      "कृत्रिम बौद्धिकता",
+      "आर्टिफिसियल इन्टेलिजेन्स",
+      "एन्थ्रोपिक",
+      "ओपनएआई",
+      "च्याटजीपीटी",
+      "जेमिनी"
+    ],
+    "telecom": [
+      "telecom",
+      "Ncell",
+      "Nepal Telecom",
+      "NTC",
+      "NTA",
+      "5G",
+      "4G",
+      "ISP",
+      "internet",
+      "broadband",
+      "spectrum",
+      "satellite",
+      "Starlink",
+      "टेलिकम",
+      "एनसेल",
+      "दूरसञ्चार",
+      "इन्टरनेट",
+      "दूरसञ्चार प्राधिकरण",
+      "नेपाल टेलिकम",
+      "ब्रोडब्यान्ड",
+      "स्टारलिंक",
+      "५जी",
+      "फाइभजी"
+    ],
+    "fintech": [
+      "fintech",
+      "digital payment",
+      "QR",
+      "eSewa",
+      "Khalti",
+      "Fonepay",
+      "IME Pay",
+      "mobile banking",
+      "NRB",
+      "digital banking",
+      "wallet",
+      "डिजिटल भुक्तानी",
+      "मोबाइल बैंकिङ",
+      "फोनपे",
+      "डिजिटल वालेट",
+      "ई-सेवा",
+      "इसेवा",
+      "खल्ती",
+      "क्युआर",
+      "भुक्तानी प्रणाली",
+      "राष्ट्र बैंक",
+      "फिनटेक"
+    ],
+    "edtech": [
+      "edtech",
+      "ed-tech",
+      "online class",
+      "e-learning",
+      "digital education",
+      "virtual class",
+      "अनलाइन कक्षा",
+      "भर्चुअल कक्षा",
+      "डिजिटल शिक्षा",
+      "अनलाइन शिक्षा",
+      "भर्चुअल क्लास",
+      "अनलाइन क्लास",
+      "डिजिटल कक्षा"
+    ],
+    "egov": [
+      "e-governance",
+      "Nagarik App",
+      "National ID",
+      "Digital Nepal",
+      "cyber",
+      "hack",
+      "data breach",
+      "नागरिक एप",
+      "राष्ट्रिय परिचयपत्र",
+      "साइबर",
+      "ह्याक",
+      "डिजिटल नेपाल",
+      "विद्युतीय शासन",
+      "अनलाइन सेवा"
+    ],
+    "startup": [
+      "startup",
+      "IT export",
+      "IT sector",
+      "outsourcing",
+      "software",
+      "स्टार्टअप",
+      "आईटी",
+      "सफ्टवेयर",
+      "प्रविधि"
+    ]
+  },
+  "not_tech_news": [
+    "foundation",
+    "felicitat",
+    "golf",
+    "CSR",
+    "donat",
+    "scholarship",
+    "फाउन्डेसन",
+    "सामाजिक उत्तरदायित्व",
+    "पोशाक",
+    "शिलान्यास",
+    "deal",
+    "discount",
+    "% off",
+    "black friday",
+    "how to",
+    "review",
+    "कसरी",
+    "यसरी",
+    "भिडियो",
+    "horoscope",
+    "राशिफल",
+    "here's",
+    "here are",
+    "your ",
+    "you ",
+    "why ",
+    "the most",
+    "podcast",
+    "newsletter",
+    "TechCrunch Mobility",
+    "this week in",
+    "quiz",
+    "best ",
+    "flood-affected",
+    "flood-damaged",
+    "बाढी प्रभावित",
+    "credit",
+    "कर्जा"
+  ],
+  "nepal_markers": [
+    "nepal",
+    "nepali",
+    "kathmandu",
+    "lalitpur",
+    "bhaktapur",
+    "pokhara",
+    "ncell",
+    "ntc",
+    "nta",
+    "nrb",
+    "esewa",
+    "khalti",
+    "fonepay",
+    "ime pay",
+    "nagarik",
+    "tribhuvan",
+    "koshi",
+    "madhesh",
+    "bagmati",
+    "gandaki",
+    "lumbini",
+    "karnali",
+    "sudurpaschim",
+    "rastra bank",
+    "nagdhunga",
+    "kumari bank",
+    "nabil",
+    "nic asia",
+    "himalayan bank",
+    "laxmi sunrise",
+    "global ime",
+    "prabhu",
+    "worldlink",
+    "vianet",
+    "dishhome",
+    "subisu",
+    "नेपाल",
+    "काठमाडौं",
+    "काठमाडौँ",
+    "ललितपुर",
+    "भक्तपुर",
+    "पोखरा",
+    "एनसेल",
+    "टेलिकम",
+    "प्राधिकरण",
+    "राष्ट्र बैंक",
+    "इसेवा",
+    "खल्ती",
+    "नागरिक",
+    "त्रिभुवन",
+    "कोशी",
+    "मधेश",
+    "बागमती",
+    "गण्डकी",
+    "लुम्बिनी",
+    "कर्णाली",
+    "सुदूरपश्चिम",
+    "प्रदेश",
+    "नगरपालिका",
+    "लोकसेवा",
+    "कुमारी बैंक",
+    "नबिल",
+    "वर्ल्डलिंक",
+    "सुरुङमार्ग",
+    "नेप्से",
+    "सञ्चारमन्त्री",
+    "सूचना तथा सञ्चार",
+    "पोखरा विश्वविद्यालय",
+    "त्रिभुवन विश्वविद्यालय",
+    "काठमाडौं विश्वविद्यालय",
+    "युवा परिषद्"
+  ]
+}

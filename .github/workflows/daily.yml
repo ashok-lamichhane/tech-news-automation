@@ -1,0 +1,52 @@
+name: Daily tech update
+
+on:
+  schedule:
+    # 01:55 UTC = 07:40 Nepal time. GitHub often starts scheduled jobs a few minutes late,
+    # so the job starts early, builds the picture, then waits and sends it at 08:00.
+    - cron: "55 1 * * *"
+  workflow_dispatch: {}   # "Run workflow" button for a manual send
+
+concurrency:
+  group: daily-tech-update
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install fonts and Python packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-core >/dev/null
+          pip install -q -r requirements.txt
+
+      # remembers headlines seen on earlier days (needed for feeds without dates)
+      - uses: actions/cache@v4
+        with:
+          path: work/seen_titles.json
+          key: seen-${{ github.run_id }}
+          restore-keys: seen-
+
+      - name: Build and send
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PY: python
+          SEND_AT_0800: ${{ github.event_name == 'schedule' && '1' || '' }}
+        run: bash run_daily.sh
+
+      - name: Keep the picture for 14 days
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tech-update
+          path: output/
+          retention-days: 14
