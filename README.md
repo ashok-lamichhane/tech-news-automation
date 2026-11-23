@@ -1,7 +1,7 @@
 # 24 HR Tech Update: daily automation
 
 Every day at **8:00 AM Nepal time**, this collects the last 24 hours of tech news, picks 5 Nepal and 3 world stories,
-makes the image and sends it to Telegram as a full-quality file (image only).
+makes the image and sends it to Telegram as a full-quality file, followed by a text message listing every headline as a link to the full story.
 
 | File | What it does |
 |---|---|
@@ -9,7 +9,7 @@ makes the image and sends it to Telegram as a full-quality file (image only).
 | `fetch_news.py` | Reads every feed and keeps stories from the last 24 hours → `work/candidates.json` |
 | `select_news.py` | Keyword picker: scores tech topics, keeps only Nepal-related stories in the Nepal section, drops non-tech and same-event repeats (English + Nepali) → `work/news.json` |
 | `render.py` + `template.html` | Turns `news.json` into the 1080×1350 image |
-| `send_telegram.py` | Sends only the image, as a full-quality file |
+| `send_telegram.py` | Sends the image as a full-quality file, then the headlines as links |
 | `run_daily.sh` | Runs all of the above; writes `logs/<date>.log` |
 | `config.json` | Page name, logo path, Telegram bot token and chat id (keep this private) |
 

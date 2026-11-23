@@ -3,6 +3,7 @@
 
 Usage:
   python send_telegram.py photo <image.png> <news.json>
+  python send_telegram.py headlines <news.json>   # every headline, each one a link to the full story
   python send_telegram.py text "<message>"
   python send_telegram.py chat-id        # shows chat ids of people who messaged the bot
 """
@@ -49,10 +50,40 @@ def send_photo(image, news_path=None):
     call("sendDocument", {"chat_id": CFG["telegram_chat_id"]}, {"document": image})
 
 
+def headlines_text(news):
+    import datetime
+    import nepali_datetime
+    d = datetime.date.fromisoformat(news["date"])
+    bs = nepali_datetime.date.from_datetime_date(d)
+    lines = ["<b>📰 24 HR TECH UPDATE</b>",
+             f"{d.strftime('%A')}, {d.day} {d.strftime('%B %Y')} | {bs.strftime('%N %D, %K')}"]
+    n = 0
+    for title, items in (("🇳🇵 <b>NEPAL</b>", news.get("nepal", [])), ("🌍 <b>WORLD</b>", news.get("world", []))):
+        if not items:
+            continue
+        lines += ["", title]
+        for it in items:
+            n += 1
+            head = html.escape(it["text"])
+            if it.get("link"):
+                head = f'<a href="{html.escape(it["link"], quote=True)}">{head}</a>'
+            lines.append(f"\n<b>{n}.</b> {head}\n<i>{html.escape(it.get('source', ''))}</i>")
+    lines += ["", f"— {html.escape(CFG.get('page', 'Tech Tips Hub'))}"]
+    return "\n".join(lines)
+
+
+def send_headlines(news_path):
+    news = json.loads(Path(news_path).read_text(encoding="utf-8"))
+    call("sendMessage", {"chat_id": CFG["telegram_chat_id"], "text": headlines_text(news)[:4096],
+                         "parse_mode": "HTML", "disable_web_page_preview": "true"})
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "photo":
         send_photo(sys.argv[2])
+    elif cmd == "headlines":
+        send_headlines(sys.argv[2])
     elif cmd == "text":
         call("sendMessage", {"chat_id": CFG["telegram_chat_id"], "text": sys.argv[2][:4000]})
     elif cmd == "chat-id":
