@@ -2,10 +2,20 @@ name: Daily tech update
 
 on:
   schedule:
-    # 01:55 UTC = 07:40 Nepal time. GitHub often starts scheduled jobs a few minutes late,
-    # so the job starts early, builds the picture, then waits and sends it at 08:00.
-    - cron: "55 1 * * *"
-  workflow_dispatch: {}   # "Run workflow" button for a manual send
+    # GitHub's scheduler is best-effort: a run can start late or be skipped.
+    # Several start times (07:25–07:55 Nepal time) act as backups; the first run that
+    # starts builds the picture, waits until 08:00 and sends it. Later runs see the
+    # "sent today" marker and stop without sending again.
+    - cron: "40 1 * * *"   # 07:25 NPT
+    - cron: "50 1 * * *"   # 07:35 NPT
+    - cron: "0 2 * * *"    # 07:45 NPT
+    - cron: "10 2 * * *"   # 07:55 NPT
+  workflow_dispatch:       # "Run workflow" button / API trigger
+    inputs:
+      force:
+        description: "Send even if today's picture was already sent"
+        type: boolean
+        default: false
 
 concurrency:
   group: daily-tech-update
@@ -14,15 +24,35 @@ concurrency:
 jobs:
   send:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 50
     steps:
+      - name: Today's date (Nepal)
+        id: day
+        run: echo "date=$(TZ=Asia/Kathmandu date +%F)" >> "$GITHUB_OUTPUT"
+
+      # marker saved after a successful send; if it exists, today's picture is already out
+      - name: Already sent today?
+        id: sent
+        uses: actions/cache/restore@v4
+        with:
+          path: work/sent-marker
+          key: sent-${{ steps.day.outputs.date }}
+          lookup-only: true
+
+      - name: Stop here (already sent)
+        if: steps.sent.outputs.cache-hit == 'true' && !inputs.force
+        run: echo "Today's picture was already sent by an earlier run."
+
       - uses: actions/checkout@v4
+        if: steps.sent.outputs.cache-hit != 'true' || inputs.force
 
       - uses: actions/setup-python@v5
+        if: steps.sent.outputs.cache-hit != 'true' || inputs.force
         with:
           python-version: "3.12"
 
       - name: Install fonts and Python packages
+        if: steps.sent.outputs.cache-hit != 'true' || inputs.force
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq fonts-noto-core >/dev/null
@@ -30,21 +60,32 @@ jobs:
 
       # remembers headlines seen on earlier days (needed for feeds without dates)
       - uses: actions/cache@v4
+        if: steps.sent.outputs.cache-hit != 'true' || inputs.force
         with:
           path: work/seen_titles.json
           key: seen-${{ github.run_id }}
           restore-keys: seen-
 
       - name: Build and send
+        if: steps.sent.outputs.cache-hit != 'true' || inputs.force
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           PY: python
           SEND_AT_0800: ${{ github.event_name == 'schedule' && '1' || '' }}
-        run: bash run_daily.sh
+        run: |
+          bash run_daily.sh
+          echo "${{ steps.day.outputs.date }}" > work/sent-marker
+
+      - name: Mark today as sent
+        if: (steps.sent.outputs.cache-hit != 'true') && success()
+        uses: actions/cache/save@v4
+        with:
+          path: work/sent-marker
+          key: sent-${{ steps.day.outputs.date }}
 
       - name: Keep the picture for 14 days
-        if: always()
+        if: (steps.sent.outputs.cache-hit != 'true' || inputs.force) && always()
         uses: actions/upload-artifact@v4
         with:
           name: tech-update
