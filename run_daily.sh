@@ -31,6 +31,9 @@ if [ -n "${SEND_AT_0800:-}" ]; then
   [ "$now" -lt "$target" ] && { echo "waiting $((target-now))s until 08:00"; sleep $((target-now)); }
 fi
 $PY send_telegram.py photo "output/tech-update-$DAY.png" work/news.json || fail "sending to Telegram"
+# headlines + links on WhatsApp (a problem here only warns; the picture is already out)
+$PY send_whatsapp.py send work/news.json \
+  || $PY send_telegram.py text "⚠️ WhatsApp headlines for $DAY were not sent. See the run log." || true
 cp work/news.json "output/news-$DAY.json"
 touch "work/sent-$DAY"
 echo "done"
