@@ -10,10 +10,14 @@ on:
     - cron: "50 1 * * *"   # 07:35 NPT
     - cron: "0 2 * * *"    # 07:45 NPT
     - cron: "10 2 * * *"   # 07:55 NPT
-  workflow_dispatch:       # "Run workflow" button / API trigger
+  workflow_dispatch:       # "Run workflow" button, and the cron-job.org trigger at 07:50 (main, on-time start)
     inputs:
       force:
         description: "Send even if today's picture was already sent"
+        type: boolean
+        default: false
+      send_at_8:
+        description: "Hold the picture until 08:00 Nepal time (used by the cron-job.org trigger)"
         type: boolean
         default: false
 
@@ -72,7 +76,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           PY: python
-          SEND_AT_0800: ${{ github.event_name == 'schedule' && '1' || '' }}
+          SEND_AT_0800: ${{ (github.event_name == 'schedule' || inputs.send_at_8) && '1' || '' }}
         run: |
           bash run_daily.sh
           echo "${{ steps.day.outputs.date }}" > work/sent-marker
