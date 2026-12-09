@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parent
 WORK = ROOT / "work"
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36"
 WINDOW_HOURS = 26          # a little over 24h so nothing published just before the cut-off is lost
+MAX_FEED_BYTES = 5 * 1024 * 1024   # a real feed is well under this; stops a huge or hostile response eating memory
 DEVANAGARI = re.compile(r"[ऀ-ॿ]")
 TAG_RE = re.compile(r"<[^>]+>")
 
@@ -61,7 +62,15 @@ def child_text(el, *names):
 def fetch(url, timeout=20):
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/rss+xml, application/xml, text/xml, */*"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read()
+        data = r.read(MAX_FEED_BYTES + 1)
+    if len(data) > MAX_FEED_BYTES:
+        raise ValueError(f"feed larger than {MAX_FEED_BYTES} bytes")
+    return data
+
+
+def safe_link(url):
+    """Keep only normal web links, so a feed cannot slip a javascript: or other odd link into the post."""
+    return url if re.match(r"https?://", url, re.I) else ""
 
 
 def read_feed(src, scope):
@@ -77,7 +86,7 @@ def read_feed(src, scope):
         out.append({
             "title": title,
             "summary": summary,
-            "link": clean(child_text(el, "link", "guid", "id")),
+            "link": safe_link(clean(child_text(el, "link", "guid", "id"))),
             "source": src["name"],
             "scope": scope,
             "tech_only": src.get("tech_only", True),

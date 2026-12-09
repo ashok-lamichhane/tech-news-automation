@@ -139,7 +139,7 @@ def render(news_path, out_path):
         subprocess.run([
             "google-chrome", "--headless=new", "--disable-gpu", "--hide-scrollbars",
             "--force-device-scale-factor=1", "--window-size=1080,1350",
-            "--virtual-time-budget=3000", "--allow-file-access-from-files",
+            "--virtual-time-budget=3000",
             f"--screenshot={Path(out_path).resolve()}", tmp.as_uri(),
         ], check=True, capture_output=True, timeout=90)
     finally:

@@ -17,7 +17,7 @@ and the picture is still sent only once a day.
 2. **Settings** (top right): set your **Time zone** to `Asia/Kathmandu`.
 3. **Cronjobs → Create cronjob**
    - **Title:** `Tech update 8 AM`
-   - **URL:** `https://api.github.com/repos/ashok-lamichhane/tech-news-automation/actions/workflows/daily.yml/dispatches`
+   - **URL:** `https://api.github.com/repos/<your-username>/tech-news-automation/actions/workflows/daily.yml/dispatches`
    - **Execution schedule:** *Every day at* `07:50`
 4. Open the **Advanced** tab:
    - **Request method:** `POST`
