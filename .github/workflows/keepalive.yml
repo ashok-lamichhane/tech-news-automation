@@ -1,11 +1,11 @@
 name: Keep schedule alive
 
 # GitHub turns off scheduled workflows in public repositories after 60 days
-# without a commit. This re-enables the daily workflow through the API
-# (no dummy commits), so the 8 AM post never silently stops.
+# without repository activity. Re-enabling them through the API resets that
+# timer, so the 8 AM post never silently stops. No commits, no third-party actions.
 on:
   schedule:
-    - cron: "0 3 1 * *"   # monthly
+    - cron: "0 3 1,15 * *"   # 1st and 15th of each month
   workflow_dispatch:
 
 permissions:
@@ -15,8 +15,11 @@ jobs:
   keepalive:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: gautamkrishnar/keepalive-workflow@v2
-        with:
-          workflow_files: "daily.yml"
-          time_elapsed: 45
+      - name: Re-enable scheduled workflows
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh workflow enable daily.yml
+          gh workflow enable keepalive.yml
+          gh workflow list
