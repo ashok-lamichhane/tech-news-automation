@@ -7,6 +7,7 @@ the same event reported once in English and once in Nepali.
 """
 import datetime as dt
 import json
+import math
 import re
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -32,13 +33,61 @@ ENTITIES = {
     "pokhara_uni": ["pokhara university", "पोखरा विश्वविद्यालय"], "convocation": ["convocation", "दीक्षान्त"],
     "bitcoin": ["bitcoin", "बिटक्वाइन"], "hack": ["hack", "ह्याक"], "npl": ["npl", "एनपिएल"],
     "nvidia": ["nvidia", "एनभिडिया"], "microsoft": ["microsoft", "माइक्रोसफ्ट"], "tiktok": ["tiktok", "टिकटक"],
+    "claude": ["claude", "क्लाउड"], "chatgpt": ["chatgpt", "च्याटजिपिटी", "च्याटजीपीटी"], "gemini": ["gemini", "जेमिनी"],
+    "copilot": ["copilot"], "grok": ["grok"], "xai": ["xai"], "deepseek": ["deepseek", "डिपसिक"],
+    "amazon": ["amazon", "अमेजन"], "tesla": ["tesla", "टेस्ला"], "whatsapp": ["whatsapp", "ह्वाट्सएप"],
+    "facebook": ["facebook", "फेसबुक"], "instagram": ["instagram", "इन्स्टाग्राम"], "iphone": ["iphone", "आइफोन"],
 }
+# a product and its maker are one signal, not two ("Anthropic's Claude" must not count as two shared names)
+FAMILY = {"claude": "anthropic", "chatgpt": "openai", "gemini": "google", "youtube": "google", "copilot": "microsoft",
+          "grok": "xai", "whatsapp": "meta", "facebook": "meta", "instagram": "meta", "iphone": "apple"}
+
+# countries: two headlines naming different ones are different events ("Australia's ban" vs "UK ban")
+PLACES = {
+    "nepal": ["nepal", "nepali", "नेपाल"], "india": ["india", "indian", "भारत"], "china": ["china", "chinese", "चीन"],
+    "us": ["america", "american", "अमेरिका"], "uk": ["britain", "british", "बेलायत"], "eu": ["europe", "european"],
+    "australia": ["australia", "australian", "अष्ट्रेलिया", "अस्ट्रेलिया"], "japan": ["japan", "japanese", "जापान"],
+    "korea": ["korea", "korean", "कोरिया"], "canada": ["canada", "canadian"], "pakistan": ["pakistan", "पाकिस्तान"],
+    "bangladesh": ["bangladesh", "बंगलादेश"], "france": ["france", "french"], "germany": ["germany", "german"],
+    "russia": ["russia", "russian", "रुस"], "taiwan": ["taiwan", "taiwanese"],
+}
+CASED_PLACES = {"us": re.compile(r"\b(US|U\.S\.?|USA)\b"), "uk": re.compile(r"\bUK\b"), "eu": re.compile(r"\bEU\b")}
+
+# words that say nothing about which event a headline is about
+STOP = set("""about above after again against also among amid another around because been before being between both
+could does doing down during each even every from further have having here into itself just like make makes made more
+most much must next news only other over really report reports said says should since some still such than that their
+them then there these they this those through today under until upon very week what when where which while whose will
+with within without would year years your amid could gets least first last latest still officially plan plans
+the and for are was were its has had but not you off new how why who can all our out now get got may one two via per""".split())
+STOP |= {"गरेको", "गर्ने", "गर्न", "भएको", "हुने", "रहेको", "लागि", "पनि", "सम्बन्धी", "अनुसार", "बारे", "गरी", "भने",
+         "हामी", "नयाँ", "होइन", "बन्ने", "हुन्छ", "थियो", "गर्दै", "भन्दै", "सक्ने", "रहेका", "गरिने", "भएका", "गरेका",
+         "यस", "यो", "त्यो", "अब", "आज", "अझै", "तथा", "एवं", "वा"}
+
+# different words outlets use for the same thing -> one canonical word
+SYNONYMS = {}
+for canon, words in {
+    "ban": "ban bans banned block blocks blocked forbid forbids forbidden restrict restricts restricted prohibit prohibits bar bars",
+    "break": "break breaks breaking crack cracks cracking",
+    "encrypt": "encryption encrypted cryptography cryptographic",
+    "security": "security cybersecurity cyber",
+    "launch": "launch launches launched unveil unveils unveiled introduce introduces introduced debut debuts release releases released",
+    "acquire": "acquire acquires acquired acquisition buy buys bought",
+    "layoff": "layoff layoffs lay",
+    "sue": "sue sues sued lawsuit lawsuits",
+    "fine": "fine fined fines penalty penalised penalized",
+    "outage": "outage outages down disruption disrupted",
+    "cut": "cut cuts cutting slash slashes slashing reduction reductions",
+}.items():
+    for w in words.split():
+        SYNONYMS[w] = canon
 NE_DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
-WORD = re.compile(r"[a-z0-9]{4,}|[ऀ-ॿ]{3,}")
+WORD = re.compile(r"[a-z0-9]{3,}|[ऀ-ॿ]{3,}")
+SAME_EVENT_SCORE = 0.5   # share of the (rarity-weighted) headline words two stories must have in common
 
 
-def fingerprint(title):
-    t = title.lower().translate(NE_DIGITS)
+def entity_keys(text):
+    t = text.lower().translate(NE_DIGITS)
     keys = set()
     for key, names in ENTITIES.items():
         for n in names:
@@ -46,15 +95,97 @@ def fingerprint(title):
             if hit:
                 keys.add(key)
                 break
-    keys |= {f"#{n}" for n in re.findall(r"\d{2,}", t)}       # numbers like 32, 669, 2083
-    return keys, set(WORD.findall(t))
+    # numbers like 32, 669 tie reports of one event together; years (2026, 2083 BS) do not
+    keys |= {f"#{n}" for n in re.findall(r"\d{2,}", t) if not is_year(n)}
+    return keys
+
+
+def places(title):
+    t = title.lower()
+    found = {k for k, names in PLACES.items()
+             if any((re.search(rf"(?<![a-z]){re.escape(n)}(?![a-z])", t) if n.isascii() else n in t) for n in names)}
+    return found | {k for k, rx in CASED_PLACES.items() if rx.search(title)}
+
+
+def is_year(n):
+    return len(n) == 4 and n[:2] in ("19", "20")
+
+
+# Nepali case endings and plural/emphatic markers: प्रविधिको / प्रविधिका -> प्रविधि, उपभोक्तामा -> उपभोक्ता, मात्रै -> मात्र
+NE_SUFFIXES = ("हरूलाई", "हरुलाई", "हरूको", "हरुको", "हरूले", "हरुले", "हरूमा", "हरुमा", "हरू", "हरु",
+               "लाई", "बाट", "सँग", "देखि", "सम्म", "को", "का", "की", "मा", "ले", "ै")
+
+
+def stem(w):
+    if not w.isascii():
+        for end in NE_SUFFIXES:
+            if w.endswith(end) and len(w) - len(end) >= 3:
+                return w[: -len(end)]
+        return w
+    if len(w) <= 4:
+        return w
+    for end, new in (("ies", "y"), ("ing", ""), ("ed", ""), ("es", ""), ("s", "")):
+        if w.endswith(end) and len(w) - len(end) >= 4:
+            return w[: -len(end)] + new
+    return w
+
+
+def title_words(title):
+    """Meaningful words of a headline: no filler, one form per word, synonyms merged, names as entity keys."""
+    t = title.lower().translate(NE_DIGITS).replace("ः", " ")   # ः is used as a colon in Nepali headlines
+    words = set()
+    for w in WORD.findall(t):
+        if w in STOP or w.isdigit():          # numbers are matched through entity_keys
+            continue
+        words.add(SYNONYMS.get(w) or SYNONYMS.get(stem(w)) or stem(w))
+    return words | {k for k in entity_keys(title) if k != "ai"}
+
+
+def fingerprints(stories):
+    """Per story: (entity keys from title + start of summary, {headline word: weight}, countries in the title).
+    A word's weight is its rarity among today's headlines, so sharing "anthropic" and "encrypt"
+    says much more than sharing "phone"."""
+    words = [title_words(s["title"]) for s in stories]
+    df = {}
+    for ws in words:
+        for w in ws:
+            df[w] = df.get(w, 0) + 1
+    n = len(stories) + 1
+    return [(entity_keys(s["title"] + " " + s["summary"][:120]),
+             {w: math.log(n / df[w]) for w in ws}, places(s["title"])) for s, ws in zip(stories, words)]
 
 
 def same_event(a, b):
-    (ka, wa), (kb, wb) = a, b
-    if len((ka & kb) - {"ai"}) >= 2:           # two shared names/numbers (AI alone is too common)
+    (ka, wa, pa), (kb, wb, pb) = a, b
+    if pa and pb and not pa & pb:              # different countries -> different events
+        return False
+    fam_a, fam_b = {FAMILY.get(k, k) for k in ka}, {FAMILY.get(k, k) for k in kb}
+    if len((fam_a & fam_b) - {"ai"}) >= 2:     # two shared names/numbers (AI alone is too common)
         return True
-    return bool(wa and wb) and len(wa & wb) / min(len(wa), len(wb)) >= 0.4
+    if not wa or not wb:
+        return False
+    common = wa.keys() & wb.keys()
+    if len(common) < 2:                        # one shared word ("Tech Life" vs "... Life ...") is not enough
+        return False
+    shared = sum(wa[w] for w in common)
+    return shared / min(sum(wa.values()), sum(wb.values())) >= SAME_EVENT_SCORE
+
+
+def event_clusters(fps):
+    """Group stories into events: if A matches B and B matches C, all three are one event."""
+    parent = list(range(len(fps)))
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for i in range(len(fps)):
+        for j in range(i + 1, len(fps)):
+            if same_event(fps[i], fps[j]):
+                parent[root(i)] = root(j)
+    return [root(i) for i in range(len(fps))]
 
 
 def tidy(title):
@@ -88,10 +219,14 @@ def pick(cands, not_tech, markers):
             c["scope"] = "world"
 
     # importance signal: how many other outlets covered the same event
-    fps = [fingerprint(c["title"] + " " + c["summary"][:120]) for c in cands]
+    fps = fingerprints(cands)
+    events = event_clusters(fps)
+    outlets = {}
+    for c, ev in zip(cands, events):
+        outlets.setdefault(ev, set()).add(c["source"])
     for i, c in enumerate(cands):
-        c["_fp"] = fps[i]
-        c["_echo"] = len({cands[j]["source"] for j in range(len(cands)) if j != i and same_event(fps[i], fps[j])} - {c["source"]})
+        c["_fp"], c["_event"] = fps[i], events[i]
+        c["_echo"] = len(outlets[events[i]] - {c["source"]})
 
     def score(c):
         topics = c.get("topics", [])
@@ -104,7 +239,7 @@ def pick(cands, not_tech, markers):
             return -1                                # general outlet with only a weak tech hint
         return s
 
-    out, taken = {}, []                              # taken: fingerprints of everything already picked
+    out, taken, taken_events = {}, [], set()         # fingerprints / events of everything already picked
     for scope, want in (("nepal", N_NEPAL), ("world", N_WORLD)):
         pool = sorted((c for c in cands if c["scope"] == scope and score(c) >= 0),
                       key=lambda c: (score(c), c["published"]), reverse=True)
@@ -122,10 +257,11 @@ def pick(cands, not_tech, markers):
                 if per_source.get(c["source"], 0) >= max_per or per_tag.get(tag, 0) >= 2:
                     continue
                 fp = c["_fp"]
-                if any(same_event(fp, f) for f in taken):
+                if c["_event"] in taken_events or any(same_event(fp, f) for f in taken):
                     continue
                 used.add(i)
                 taken.append(fp)
+                taken_events.add(c["_event"])
                 picked.append({"tag": tag, "text": tidy(c["title"]), "source": c["source"], "link": c["link"]})
                 per_source[c["source"]] = per_source.get(c["source"], 0) + 1
                 per_tag[tag] = per_tag.get(tag, 0) + 1

@@ -11,7 +11,7 @@ It runs for free on **GitHub Actions**: no server, no laptop that has to stay on
 ## ✨ Features
 
 - **30 curated sources** — TechCrunch, The Verge, BBC, CNBC… plus Nepali outlets such as Technology Khabar, Nepali Telecom, ICT Samachar, Onlinekhabar and The Kathmandu Post, with backup feeds if global sources fail.
-- **Smart picking without AI** — scores stories by topic (AI, telecom, fintech, ed-tech, e-gov, startups) and source quality, filters non-tech items from general-news outlets, and removes the *same event* reported twice — even once in English and once in Nepali.
+- **Smart picking without AI** — scores stories by topic (AI, telecom, fintech, ed-tech, e-gov, startups), source quality and how many outlets covered the event, filters non-tech items from general-news outlets, and groups the *same event* from different outlets into one story — even when worded differently, or once in English and once in Nepali.
 - **Bilingual design** — Devanagari + Latin fonts, AD and BS (Bikram Sambat) dates, topic tags and auto-fitting text.
 - **On-time delivery** — the image is built a few minutes early and held until exactly 08:00; built-in "already sent today" guard prevents duplicates.
 - **Self-reporting** — if any step fails you get a ⚠️ message on Telegram instead of silence.
@@ -95,6 +95,16 @@ To run it daily on your own machine instead of GitHub, add a cron entry:
 **Make your own image from any list:** write a `news.json` like [`sample_news.json`](sample_news.json) and run `python render.py my_news.json out.png`.
 
 **Adding a feed:** append `{"name": "...", "url": "...", "feed": "https://.../rss", "tech_only": true}` to `global` or `nepal` in `sources.json`. Use `"tech_only": false` for general-news sites so only tech stories pass the keyword filter.
+
+## 🧪 Tests
+
+Duplicate-story detection has unit tests built from real headlines (same event in different words, English vs Nepali, different countries, shared years):
+
+```bash
+python -m unittest discover tests -v
+```
+
+They also run on every push and pull request (`.github/workflows/tests.yml`).
 
 ## 🔐 Security
 
